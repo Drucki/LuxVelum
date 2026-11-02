@@ -125,6 +125,7 @@ bool ReadCameraPosition(float* position);
 bool ReadCameraFocus(float* position);
 void* GameD3DDevice();
 bool CameraInLiquid();
+unsigned CurrentZone();
 
 ScreenEffects ReadScreenEffects();
 bool GlowScreenEffectRuns();
