@@ -991,6 +991,18 @@ void* GameD3DDevice()
     }
 }
 
+unsigned CurrentZone()
+{
+    __try
+    {
+        return Read<uint32_t>(kCurrentZoneId);
+    }
+    __except (EXCEPTION_EXECUTE_HANDLER)
+    {
+        return 0;
+    }
+}
+
 bool CameraInLiquid()
 {
     return Read<uint32_t>(kCameraInLiquid) != 0;

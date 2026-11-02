@@ -1196,6 +1196,19 @@ fitted fog and the fog over the water follow it alike; the local lights' gain, w
 does not compensate it, so a denser zone also makes its lamps glow more. The owner judged the halo per zone, not per
 region: Durotar right, the Barrens and Booty Bay far too large, Tirisfal nearly right (2026-11-18, `ClassicPhase=1`).
 
+### Zone settings
+
+Every zone can keep its own settings in `WTF\LuxvelumZones\<zone>.ini` beside `WTF\LuxVelum.ini`, named after the
+zone's AreaTable ID (Elwynn Forest 12, Durotar 14, Dun Morogh 1, Tirisfal Glades 85, Teldrassil 141, Mulgore 215).
+A zone file holds only the keys that differ for that zone; every other key, and `Enable`, `EngineHooks`,
+`LightStay`, `Overlay` and `OverlayKey` always, come from `LuxVelum.ini`. A zone without a file uses
+`LuxVelum.ini` alone. The current zone is read about once a second while the world draws; entering another zone
+switches to its settings. Unsaved edits in the window hold the zone they were made in until they are saved or
+reverted, so they never land in a zone entered meanwhile; the window says so. In a zone, **Save for zone** writes
+the changed settings to the zone's file (creating it), **Save for all zones** writes them to `LuxVelum.ini` and
+drops them from the zone's file, and **Use global** deletes the zone's file. Hand edits of the zone file are
+re-read like those of `LuxVelum.ini`.
+
 While the window is open, clicks and the wheel go to it only while the cursor is over it or a drag started on
 it, and keys only while one of its text fields is active (Ctrl+click on a slider). The hotkey never reaches the
 client; mouse moves and key-ups always do, so no game key sticks. The window is drawn in the wrapper's
