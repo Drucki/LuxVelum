@@ -10,6 +10,12 @@ struct CelestialSightLine
     float farthestBlockAt = 0.0f;
 };
 
+struct CelestialOcclusionSettings
+{
+    bool enabled = true;
+    double fadeSeconds = kCelestialFadeSeconds;
+};
+
 struct CelestialShadow
 {
     float hidden = 0.0f;
@@ -21,7 +27,8 @@ class CelestialOcclusion
 public:
     bool SightLineDue(double seconds, bool moon, int mapId) const;
     void Observe(double seconds, bool moon, int mapId, const CelestialSightLine& sight);
-    void Advance(double seconds);
+    void Advance(double seconds, double fadeSeconds = kCelestialFadeSeconds);
+    void Forget() { *this = CelestialOcclusion(); }
     CelestialShadow Shadow() const { return {m_hidden, m_occluderDistance}; }
 
 private:

@@ -3,6 +3,7 @@
 #include "client_camera_focus.h"
 #include "client_light_bands.h"
 #include "client_map.h"
+#include "config.h"
 #include "fog_data.h"
 #include "fog_data_choice.h"
 #include "local_light_stabiliser.h"
@@ -885,13 +886,18 @@ CelestialSightLine TraceCelestialSightLine(const float* camera, const float* toL
     return sight;
 }
 
-CelestialShadow TrackCelestialShadow(const FrameInputs& in)
+CelestialShadow TrackCelestialShadow(const FrameInputs& in, const CelestialOcclusionSettings& settings)
 {
     static CelestialOcclusion occlusion;
+    if (!settings.enabled)
+    {
+        occlusion.Forget();
+        return {};
+    }
     const double now = ClockSeconds();
     if (occlusion.SightLineDue(now, in.lightIsMoon, in.mapId))
         occlusion.Observe(now, in.lightIsMoon, in.mapId, TraceCelestialSightLine(in.camPos, in.toLight, in.farClip));
-    occlusion.Advance(now);
+    occlusion.Advance(now, settings.fadeSeconds);
     return occlusion.Shadow();
 }
 
@@ -1183,7 +1189,7 @@ bool BuildFrameInputs(FrameInputs& out, bool withPointLights, const PointLightUp
 {
     if (!g_opaque.valid || !BuildFrameInputsGuarded(out, withPointLights, upload))
         return false;
-    out.celestialShadow = TrackCelestialShadow(out);
+    out.celestialShadow = TrackCelestialShadow(out, CelestialOcclusionSettingsOf(GlobalConfig().Get()));
     return true;
 }
 

@@ -3816,6 +3816,7 @@ int Run(const std::wstring& outDir, const std::string& dataPath, const std::wstr
         local_light_stabiliser_checks::CheckLocalLightStabiliser();
         twin_light_checks::CheckTwinLights();
         celestial_shadow::CheckTheSmoothedShareOfTheSightLine();
+        celestial_shadow::CheckTheChosenFadeAndSwitch();
         client_light_stay_checks::CheckClientLightStay();
     fog_data_choice_checks::CheckClientIntBandReads();
     fog_data_choice_checks::CheckFogDataChoice();
@@ -3913,6 +3914,7 @@ int Run(const std::wstring& outDir, const std::string& dataPath, const std::wstr
     local_light_stabiliser_checks::CheckLocalLightStabiliser();
     twin_light_checks::CheckTwinLights();
     celestial_shadow::CheckTheSmoothedShareOfTheSightLine();
+    celestial_shadow::CheckTheChosenFadeAndSwitch();
     client_light_stay_checks::CheckClientLightStay();
     fog_data_choice_checks::CheckClientIntBandReads();
     fog_data_choice_checks::CheckFogDataChoice();

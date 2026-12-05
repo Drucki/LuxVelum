@@ -109,6 +109,7 @@ const FloatSetting kFloatSettings[] = {
     {"FarFog", &Config::farFog, 0.0f, 10.0f},
     {"SunScatter", &Config::sunScatter, 0.0f, 10.0f},
     {"MoonScatter", &Config::moonScatter, 0.0f, 10.0f},
+    {"CelestialFade", &Config::celestialFade, 0.0f, kCelestialFadeMax},
     {"Ambient", &Config::ambient, 0.0f, 10.0f},
     {"Exposure", &Config::exposure, 0.0f, 10.0f},
     {"ClassicExposure", &Config::classicExposure, 0.0f, 10.0f},
@@ -148,7 +149,7 @@ const BoolSetting kBoolSettings[] = {
     {"Water", &Config::water},                       {"Multisampling", &Config::multisampling},
     {"DxvkAmdVendor", &Config::dxvkAmdVendor},       {"ClassicNoise", &Config::classicNoise},
     {"TransparentFog", &Config::transparentFog},     {"GrassWind", &Config::grassWind},
-    {"GrassParting", &Config::grassParting},
+    {"GrassParting", &Config::grassParting},         {"CelestialOcclusion", &Config::celestialOcclusion},
 };
 
 const BoolSetting kWaterBoolSettings[] = {
@@ -639,6 +640,14 @@ std::string HotkeyName(const Hotkey& key)
 bool IsHotkeySet(const Hotkey& key)
 {
     return key.virtualKey != 0;
+}
+
+CelestialOcclusionSettings CelestialOcclusionSettingsOf(const Config& config)
+{
+    CelestialOcclusionSettings settings;
+    settings.enabled = config.celestialOcclusion;
+    settings.fadeSeconds = std::clamp(config.celestialFade, 0.0f, kCelestialFadeMax);
+    return settings;
 }
 
 bool SameFogSettings(const Config& a, const Config& b)

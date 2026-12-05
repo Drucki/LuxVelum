@@ -36,11 +36,16 @@ void CelestialOcclusion::Observe(double seconds, bool moon, int mapId, const Cel
     m_observedAt = seconds;
 }
 
-void CelestialOcclusion::Advance(double seconds)
+void CelestialOcclusion::Advance(double seconds, double fadeSeconds)
 {
     const double elapsed = std::max(seconds - m_advancedTo, 0.0);
     m_advancedTo = seconds;
-    m_hidden += (m_target - m_hidden) * static_cast<float>(1.0 - std::exp(-elapsed / kCelestialFadeSeconds));
+    if (!(fadeSeconds > 0.0))
+    {
+        m_hidden = m_target;
+        return;
+    }
+    m_hidden += (m_target - m_hidden) * static_cast<float>(1.0 - std::exp(-elapsed / fadeSeconds));
     if (std::fabs(m_target - m_hidden) < kSettledShare)
         m_hidden = m_target;
 }

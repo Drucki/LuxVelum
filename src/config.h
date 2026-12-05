@@ -1,5 +1,6 @@
 #pragma once
 
+#include "celestial_occlusion.h"
 #include "world_image.h"
 
 #include <string>
@@ -76,6 +77,8 @@ struct Config
     float tbcStartLocalLights = 2.5f;
     int colorSpace = 1;
     int classicPhase = 0;
+    bool celestialOcclusion = true;
+    float celestialFade = static_cast<float>(kCelestialFadeSeconds);
     float sunScatter = 1.0f;
     float moonScatter = 0.2f;
     float ambient = 1.0f;
@@ -138,6 +141,9 @@ struct Config
     unsigned settingsRevision = 0;
 };
 
+constexpr float kCelestialFadeMax = 10.0f;
+
+CelestialOcclusionSettings CelestialOcclusionSettingsOf(const Config& config);
 bool SameFogSettings(const Config& a, const Config& b);
 bool SameLiveSettings(const Config& a, const Config& b);
 std::string SettingChanges(const Config& before, const Config& after);

@@ -333,6 +333,13 @@ bool DrawLight(Config& c)
     changed |= Multiplier("Moon scatter", c.moonScatter,
                           "In-scattered moon light at night, on its own: Sun scatter does not change it. 1 = as "
                           "bright as the sun's halo");
+    changed |= Toggle("Hide halo behind the world", c.celestialOcclusion,
+                      "Take the sun's and moon's halo and water glint away while hills, trees or buildings stand "
+                      "between the camera and the light. Off: the halo always shines");
+    if (c.celestialOcclusion)
+        changed |= Slider("Halo hide fade", c.celestialFade, 0.0f, kCelestialFadeMax, "%.2f s",
+                          "Seconds the halo takes to fade out and back in when something passes in front of the "
+                          "light. Longer fades smooth the flicker under trees, 0 = at once");
     changed |= Multiplier("Ambient", c.ambient, "Ambient fog brightness");
     changed |= Multiplier("Exposure", c.exposure, "Brightness of the layers used where no Classic data exists");
     changed |= Multiplier("Classic exposure", c.classicExposure, "Brightness of the Classic layers, 1 = default");

@@ -88,6 +88,51 @@ void CheckTheSmoothedShareOfTheSightLine()
           "a light going behind a ridge fades out, and a sight line the client could not trace leaves it unhidden");
 }
 
+void CheckTheChosenFadeAndSwitch()
+{
+    constexpr double kSlowFade = 2.0;
+    CelestialOcclusion slow;
+    slow.Observe(kStart, false, kMap, Clear());
+    slow.Advance(kStart, kSlowFade);
+    slow.Observe(kStart, false, kMap, Blocked(kNearOccluder));
+    slow.Advance(kStart + kCelestialFadeSeconds, kSlowFade);
+    const float afterDefaultFade = slow.Shadow().hidden;
+    slow.Advance(kStart + kSlowFade, kSlowFade);
+    const float afterSlowFade = slow.Shadow().hidden;
+    Check(std::fabs(afterDefaultFade - (1.0f - std::exp(-0.1f))) < 1e-3f &&
+              std::fabs(afterSlowFade - (1.0f - std::exp(-1.0f))) < 1e-3f,
+          "a longer CelestialFade lets a branch passing in front of the sun take the halo away slowly");
+
+    CelestialOcclusion instant;
+    instant.Observe(kStart, false, kMap, Clear());
+    instant.Advance(kStart, 0.0);
+    instant.Observe(kStart, false, kMap, Blocked(kNearOccluder));
+    instant.Advance(kStart, 0.0);
+    const float hiddenAtOnce = instant.Shadow().hidden;
+    instant.Observe(kStart + 1.0, false, kMap, Clear());
+    instant.Advance(kStart + 1.0, 0.0);
+    Check(hiddenAtOnce == 1.0f && instant.Shadow().hidden == 0.0f,
+          "CelestialFade=0 hides and shows the halo at once, without dividing by the zero fade");
+
+    instant.Observe(kStart + 2.0, false, kMap, Blocked(kRidgeDistance));
+    instant.Advance(kStart + 2.0, 0.0);
+    instant.Forget();
+    Check(instant.Shadow().hidden == 0.0f && instant.Shadow().occluderDistance == 0.0f &&
+              instant.SightLineDue(kStart + 2.0, false, kMap),
+          "switching the occlusion off forgets the hidden share, so the halo shines and is traced anew later");
+
+    Config config;
+    const CelestialOcclusionSettings defaults = CelestialOcclusionSettingsOf(config);
+    config.celestialOcclusion = false;
+    config.celestialFade = kCelestialFadeMax * 3.0f;
+    const CelestialOcclusionSettings chosen = CelestialOcclusionSettingsOf(config);
+    config.celestialFade = -1.0f;
+    const CelestialOcclusionSettings negative = CelestialOcclusionSettingsOf(config);
+    Check(defaults.enabled && defaults.fadeSeconds == static_cast<float>(kCelestialFadeSeconds) && !chosen.enabled &&
+              chosen.fadeSeconds == kCelestialFadeMax && negative.fadeSeconds == 0.0,
+          "CelestialOcclusion and CelestialFade reach the sight line, the fade kept between 0 and its maximum");
+}
+
 void FillHaloConstants(float constants[march_layers::kConstantRegisters][4], const float toLightInView[3],
                        float isotropic, float diffuse, float hidden, float occluderDistance)
 {
